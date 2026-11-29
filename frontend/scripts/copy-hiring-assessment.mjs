@@ -1,3 +1,5 @@
+import { packageHiringCamera } from './hiring-camera-package.mjs'
+import { packageHiringConsent } from './hiring-recording-consent.mjs'
 import { packageHiringPreview } from './assessment-preview-package.mjs'
 // Package the pinned published assessment. Never build a second scoring fork.
 import { captureFullOverlay, originalEngineRenderer } from './engine-overlay-adapter.mjs'
@@ -83,6 +85,8 @@ export async function copyHiringAssessment({ dest = resolve('dist'), env = proce
   const config = hiringFirebaseConfig(firebaseConfig, env)
   await writeFile(configPath, 'export const firebaseConfig = Object.freeze(' + JSON.stringify(config, null, 2) + ');\n')
   await packageHiringPreview(dest)
+  await packageHiringCamera(dest)
+  await packageHiringConsent(dest)
   console.log(`Packaged ${entries.length} pinned hiring assessment assets; shared sign-in, original recording bucket.`)
 }
 
