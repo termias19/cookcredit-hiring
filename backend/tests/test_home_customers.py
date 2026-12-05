@@ -127,7 +127,7 @@ def test_home_mail_reuses_the_existing_authenticated_sender(app,monkeypatch):
     monkeypatch.setenv('HOME_PUBLIC_URL','https://home.example.test')
     monkeypatch.setenv('COOKCREDIT_ENVIRONMENT','production')
     monkeypatch.setenv('AUTH_EMAIL_PROVIDER','google_smtp')
-    monkeypatch.setenv('GOOGLE_SMTP_USER','owner@cookcredit.com')
+    monkeypatch.setenv('GOOGLE_SMTP_USER','noreply@cookcredit.com')
     import services.account_email as mail
     sent=[]
     monkeypatch.setattr(mail,'send_account_message',lambda *a:sent.append(a))

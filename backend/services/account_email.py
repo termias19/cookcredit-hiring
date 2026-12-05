@@ -172,7 +172,7 @@ def deliver_account_email(item):
 
 
 def deliver_access_email(item):
-    from services.hiring_access import enabled, OWNER_EMAIL
+    from services.hiring_access import enabled, owner_email
     from models.hiring_access import HiringAccessRequest
     if not enabled():
         return 'skipped'
@@ -181,7 +181,7 @@ def deliver_access_email(item):
         if not row:
             return 'skipped'
         if item.kind == 'access_requested':
-            if item.recipient != OWNER_EMAIL or row.status != 'pending':
+            if item.recipient != owner_email() or row.status != 'pending':
                 return 'skipped'
         elif (row.status != 'approved' or row.revision != item.access_revision
               or row.email != item.recipient):

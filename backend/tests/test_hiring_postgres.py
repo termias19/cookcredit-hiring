@@ -29,12 +29,13 @@ def test_owner_usage_week_boundaries_deduplication_and_test_cohorts(db, monkeypa
     from services.owner_usage import snapshot
     end = datetime(2026, 10, 28, 12, tzinfo=timezone.utc)
     start = end - timedelta(days=28)
+    monkeypatch.setenv('HIRING_OWNER_EMAIL', 'owner@example.test')
     monkeypatch.setenv('HIRING_USAGE_TEST_EMAILS', ' acceptance@kitchen.org ')
     with database.db_session() as session:
         session.execute(text("UPDATE users SET created_at='2020-01-01'"))
         session.add_all([
             User(id='real', email='chef@kitchen.org', name='Cook', created_at=end-timedelta(days=8)),
-            User(id='owner', email='eassefa@cookcredit.com', name='Owner', created_at=start-timedelta(days=1)),
+            User(id='owner', email='owner@example.test', name='Owner', created_at=start-timedelta(days=1)),
             User(id='acceptance', email='acceptance@kitchen.org', name='Acceptance', created_at=start-timedelta(days=1)),
             User(id='boundary', email='boundary@kitchen.org', name='Boundary', created_at=start),
             User(id='outside', email='outside@kitchen.org', name='Outside', created_at=end),
@@ -1881,12 +1882,13 @@ def test_price_versions_preserve_subscription_limits_and_reject_stale_drafts(db)
 
 
 def test_owner_pricing_requires_verified_owner_and_valid_limits(db, client, monkeypatch):
+    monkeypatch.setenv('HIRING_OWNER_EMAIL', 'owner@example.test')
     from routes.hiring_access import access_bp
     client.application.register_blueprint(access_bp, url_prefix='/access')
     monkeypatch.setenv('HIRING_ACCESS_APPROVALS_ENABLED', '1')
     from services.billing_catalog import DEFAULTS
     monkeypatch.setattr(auth, '_verify_token', lambda token: {
-        'uid': token, 'email': 'eassefa@cookcredit.com' if token in ('owner', 'unverified') else token+'@example.test',
+        'uid': token, 'email': 'owner@example.test' if token in ('owner', 'unverified') else token+'@example.test',
         'email_verified': token != 'unverified'})
     for uid in ('viewer', 'employer', 'unverified'):
         assert client.get('/access/owner/pricing', headers=headers(uid)).status_code == 403
