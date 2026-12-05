@@ -8,6 +8,11 @@ from services import hiring_access as access
 from services.hiring_access_inbox import parse_request
 
 
+@pytest.fixture(autouse=True)
+def configured_owner(monkeypatch):
+    monkeypatch.setenv('HIRING_OWNER_EMAIL', 'owner@example.test')
+
+
 @pytest.mark.parametrize('email', ['bad', 'x@x', 'x@example.com\nBcc: victim@example.com', 'x@a.com,y@b.com', None])
 def test_invalid_access_identity(email):
     with pytest.raises(ValueError):
@@ -15,10 +20,23 @@ def test_invalid_access_identity(email):
 
 
 def test_owner_requires_exact_verified_identity():
-    assert access.is_owner('EASSEFA@cookcredit.com', True)
-    assert not access.is_owner('eassefa@cookcredit.com', False)
-    assert not access.is_owner('someone@cookcredit.com', True)
-    assert not access.is_owner('eassefa@cookcredit.com.evil.test', True)
+    assert access.is_owner('OWNER@example.test', True)
+    assert not access.is_owner('owner@example.test', False)
+    assert not access.is_owner('other@example.test', True)
+    assert not access.is_owner('owner@example.te\u017ft', True)
+    assert not access.is_owner('owner@example.test.evil.test', True)
+
+
+@pytest.mark.parametrize('setting', [None, '', 'wrong', 'one@example.test,two@example.test'])
+def test_invalid_owner_config_grants_no_access(monkeypatch, setting):
+    if setting is None:
+        monkeypatch.delenv('HIRING_OWNER_EMAIL')
+    else:
+        monkeypatch.setenv('HIRING_OWNER_EMAIL', setting)
+    assert not access.is_owner('', True)
+    assert not access.is_owner('owner@example.test', True)
+    with pytest.raises(RuntimeError, match='HIRING_OWNER_EMAIL'):
+        access.owner_email()
 
 
 def test_inbox_is_untrusted_pending_metadata_not_reply_to_or_instruction():
@@ -54,7 +72,7 @@ def test_nonowner_cannot_read_or_approve_requests(monkeypatch):
 
 def test_unverified_owner_cannot_manage_access(monkeypatch):
     monkeypatch.setenv('HIRING_ACCESS_APPROVALS_ENABLED', '1')
-    monkeypatch.setattr(auth, '_verify_token', lambda token: {'uid': 'owner', 'email': access.OWNER_EMAIL, 'email_verified': False})
+    monkeypatch.setattr(auth, '_verify_token', lambda token: {'uid': 'owner', 'email': access.owner_email(), 'email_verified': False})
     app = Flask(__name__)
     app.register_blueprint(access_bp, url_prefix='/access')
     assert app.test_client().get('/access/owner/requests', headers={'Authorization':'Bearer owner'}).status_code == 403
@@ -80,7 +98,8 @@ def test_inbox_failure_cannot_block_account_email_dispatch(monkeypatch):
     monkeypatch.setattr(hiring_access_inbox, 'sync_hiring_inbox', importer)
     sender = Mock(return_value={'claimed': 1, 'sent': 1, 'failed': 0, 'skipped': 0})
     monkeypatch.setattr(account_email, 'dispatch_account_emails', sender)
-    from services import operations
+    from services import customer_mail, operations
+    monkeypatch.setattr(customer_mail, 'expand_due_campaigns', lambda: 0)
     observer = Mock(return_value=True)
     monkeypatch.setattr(operations, 'report_queue_health', observer)
     app = Flask(__name__)
@@ -93,7 +112,7 @@ def test_inbox_failure_cannot_block_account_email_dispatch(monkeypatch):
 @pytest.mark.parametrize('identity', [
     {'uid':'other','email':'other@example.com','email_verified':True,'admin':True},
     {'uid':'contact','email':'connectwithus@cookcredit.com','email_verified':True,'admin':True},
-    {'uid':'owner-unverified','email':'eassefa@cookcredit.com','email_verified':False},
+    {'uid':'owner-unverified','email':'owner@example.test','email_verified':False},
 ])
 @pytest.mark.parametrize('method,path,body', [
     ('GET','/owner/requests',None),

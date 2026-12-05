@@ -201,7 +201,7 @@ def business_billing_status():
 def business_checkout():
     if os.getenv('BUSINESS_BILLING_OWNER_ONLY') == '1':
         from services.hiring_access import is_owner
-        if not is_owner(g.email):
+        if not is_owner(g.email, g.email_verified):
             return jsonify(error='Subscriptions are not available for this workspace yet.'), 403
     body = request.get_json(silent=True) or {}
     request_id = _uuid(body.get('requestId'))

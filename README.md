@@ -20,3 +20,11 @@ customer journeys that still require live acceptance.
 Use Python3.12, Node22 and a disposable PostgreSQL/PostGIS16 database. Install `backend/requirements.txt` plus pytest8.3.5, and run `npm ci` in frontend. Run `node --test tests/*.test.mjs` there. For backend integration tests set HIRING_TEST_DATABASE_URL to a localhost database owned by the dedicated `cookcredit_test` user, then run `python -m pytest tests -q` from backend. Never point test variables at production.
 
 The initial public history is a reviewed source snapshot. Earlier private development history and operational receipts remain local and were not published. Public Firebase web identifiers are intentionally shipped by browsers; exact scanner exceptions do not cover private credentials.
+
+## Private Hiring configuration
+
+The backend reads one verified owner mailbox from `HIRING_OWNER_EMAIL`. Production releases must bind it to the private `COOKCREDIT_HIRING_OWNER_EMAIL` secret before enabling approvals or owner-only billing. Grant the serving identity access to that secret. Owner changes require updating private configuration and deploying a revision. The cook-application reviewer list uses its own `ADMIN_EMAILS` setting.
+
+For staging operations, supply `HIRING_DEPLOY_ACCOUNT`, `HIRING_OWNER_EMAIL`, `HIRING_STAGING_TEST_EMAIL` and `GOOGLE_SMTP_USER` in the operator environment. Set `COOKCREDIT_ENGINE_WEB` to the existing engine web directory when preparing the assessment overlay.
+
+Stage the public release files and run `python deploy/check_public_release.py` from the repository root before pushing. CI runs the same check alongside the full-history secret scan. Use reserved example domains for fixtures and keep deployment evidence outside the public checkout.
