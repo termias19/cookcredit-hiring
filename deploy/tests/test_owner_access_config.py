@@ -47,6 +47,9 @@ def test_text_true_is_not_release_authorization():
 
 
 def test_google_mail_deployment_preserves_verified_public_sender(monkeypatch):
+    monkeypatch.setenv('HIRING_OWNER_EMAIL', 'owner@example.test')
+    monkeypatch.setenv('HIRING_STAGING_TEST_EMAIL', 'tester@example.test')
+    monkeypatch.setenv('GOOGLE_SMTP_USER', 'sender@example.test')
     image='us-central1-docker.pkg.dev/cookcredit-scoring/cookcredit-hiring/api@sha256:'+'a'*64
     record=dict(migrationSucceeded=True,migrationImage=image,imageDigest=image,
         firebaseConfig={'projectId':'foodnlit-1123e'},firebaseApp='test-app',
@@ -62,7 +65,7 @@ def test_google_mail_deployment_preserves_verified_public_sender(monkeypatch):
     module.deploy_api()
     environment={e['name']:e for e in requests[0]['template']['containers'][0]['env']}
     assert environment['GOOGLE_SMTP_VERIFIED_FROM']['value']=='no-replys@cookcredit.com'
-    assert environment['GOOGLE_SMTP_USER']['value']==module.ACCOUNT
+    assert environment['GOOGLE_SMTP_USER']['value']=='sender@example.test'
     assert 'valueSource' in environment['GOOGLE_SMTP_APP_PASSWORD']
     assert environment['AUTH_EMAIL_PROVIDER']['value']=='google_smtp'
 

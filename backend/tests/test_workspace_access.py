@@ -11,6 +11,7 @@ from tests.test_hiring_postgres import client, headers
 
 @pytest.fixture
 def approved(db, monkeypatch):
+    monkeypatch.setenv('HIRING_OWNER_EMAIL', 'owner@example.test')
     monkeypatch.setenv('HIRING_ACCESS_APPROVALS_ENABLED', '1')
     monkeypatch.setenv('STAGING_ALLOWED_EMAILS', '')
     monkeypatch.setenv('BUSINESS_BILLING_ENABLED', '0')
