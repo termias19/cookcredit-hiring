@@ -8,7 +8,7 @@ import re
 
 import requests
 
-from hiring_staging import api, client, state, frontend_dist, PROJECT, REGION, SERVICE, SITE, require_labels
+from hiring_staging import private_mailbox, api, client, state, frontend_dist, PROJECT, REGION, SERVICE, SITE, require_labels
 
 root = Path(__file__).resolve().parents[1]
 session = client()
@@ -26,7 +26,7 @@ assert env['COOKCREDIT_ENVIRONMENT'] == 'staging'
 assert env['BUSINESS_BILLING_ENABLED'] == '0'
 assert env.get('ASSESSMENT_EMPLOYMENT_VALIDATED', '0') == '0'
 assert env['AUTH_APP_CHECK_REQUIRED'] == '1'
-assert env['STAGING_ALLOWED_EMAILS'] == 'eassefa@cookcredit.com,staging-smoke@cookcredit.invalid'
+assert env['STAGING_ALLOWED_EMAILS'] == private_mailbox('HIRING_OWNER_EMAIL') + ',staging-smoke@cookcredit.invalid'
 
 hosting = 'https://firebasehosting.googleapis.com/v1beta1/'
 release = api(session, 'GET', hosting + f'sites/{SITE}/releases', params={'pageSize': 1})['releases'][0]

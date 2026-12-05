@@ -28,6 +28,7 @@ frontend/dist/
 frontend/dist-staging/
 frontend/preview-dist/
 frontend/.preview-bin/
+frontend/.vite-preview-cache/
 frontend/.firebase/
 
 # Env files
@@ -39,3 +40,6 @@ frontend/.env
 # Large generated/demo media — keep out of git (exceeds GitHub 100MB; use external storage).
 # Root-anchored so the intentional small landing clips (frontend/landing/*.mp4) stay tracked.
 /overlay_intermediate_pristine.mp4
+
+# Locally installed Stripe CLI
+/backend/stripe.exe

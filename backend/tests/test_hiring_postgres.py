@@ -1801,12 +1801,13 @@ def test_price_versions_preserve_subscription_limits_and_reject_stale_drafts(db)
 
 
 def test_owner_pricing_requires_verified_owner_and_valid_limits(db, client, monkeypatch):
+    monkeypatch.setenv('HIRING_OWNER_EMAIL', 'owner@example.test')
     from routes.hiring_access import access_bp
     client.application.register_blueprint(access_bp, url_prefix='/access')
     monkeypatch.setenv('HIRING_ACCESS_APPROVALS_ENABLED', '1')
     from services.billing_catalog import DEFAULTS
     monkeypatch.setattr(auth, '_verify_token', lambda token: {
-        'uid': token, 'email': 'eassefa@cookcredit.com' if token in ('owner', 'unverified') else token+'@example.test',
+        'uid': token, 'email': 'owner@example.test' if token in ('owner', 'unverified') else token+'@example.test',
         'email_verified': token != 'unverified'})
     for uid in ('viewer', 'employer', 'unverified'):
         assert client.get('/access/owner/pricing', headers=headers(uid)).status_code == 403

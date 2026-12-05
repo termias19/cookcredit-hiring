@@ -130,7 +130,7 @@ def get_me():
         result = user.to_dict()
         result['emailVerified'] = g.email_verified
         # Platform admin (cook-application reviewer) — from the verified-email allowlist.
-        result["isAdmin"] = is_admin_email(g.email)
+        result["isAdmin"] = is_admin_email(g.email, g.email_verified)
         from services.hiring_access import enabled, is_owner, access_allowed
         result['isAccessOwner'] = enabled() and is_owner(g.email, g.email_verified)
         gated = enabled() or os.environ.get('COOKCREDIT_ENVIRONMENT') == 'staging'

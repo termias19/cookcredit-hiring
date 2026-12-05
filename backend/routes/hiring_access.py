@@ -85,9 +85,9 @@ def list_requests():
                 AccountEmail.created_at.desc()).first()
             item['invitationEmail'] = mail.status if mail else 'not_requested'
             output.append(item)
-        from services.hiring_access_inbox import MAILBOXES
+        from services.hiring_access_inbox import inbox_mailboxes
         mailboxes = []
-        for address, _ in MAILBOXES:
+        for address, _ in inbox_mailboxes():
             inbox = session.get(HiringAccessInbox, address)
             mailboxes.append({'address': address,
                 'checkedAt': inbox.checked_at.isoformat() if inbox and inbox.checked_at else None,

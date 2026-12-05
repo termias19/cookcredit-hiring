@@ -9,7 +9,7 @@ import base64
 import json
 from pathlib import Path
 from hiring_staging import (api, client, state, save, grant_secret, require_labels,
-                            PROJECT, REGION, SERVICE, RUNTIME, WORKER, ACCOUNT, LABELS)
+                            PROJECT, REGION, SERVICE, RUNTIME, WORKER, private_mailbox, LABELS)
 
 SECRET = 'COOKCREDIT_HIRING_GOOGLE_SMTP_APP_PASSWORD'
 AUTH_JOB = 'cc-hiring-stg-email-auth'
@@ -33,7 +33,7 @@ from services.firebase import get_auth
 from services.database import db_session
 from services.account_email import dispatch_account_emails
 from models.account_email import AccountEmail
-owner=get_auth().get_user_by_email('eassefa@cookcredit.com')
+owner=get_auth().get_user_by_email(os.environ['HIRING_OWNER_EMAIL'])
 assert owner.email_verified and not owner.disabled
 with db_session() as session:
     kinds={r.kind for r in session.query(AccountEmail).filter(AccountEmail.recipient==owner.email).all()}
@@ -54,7 +54,7 @@ def prepare_job(session, name, script, *, mail=False):
     if service.get('reconciling'):
         raise RuntimeError('Wait for the existing service deployment')
     template=service['template']; container=template['containers'][0]
-    env=[{'name':'GOOGLE_SMTP_USER','value':ACCOUNT},
+    env=[{'name':'GOOGLE_SMTP_USER','value':private_mailbox('GOOGLE_SMTP_USER')},
          {'name':'GOOGLE_SMTP_APP_PASSWORD','valueSource':{'secretKeyRef':{'secret':SECRET,'version':'1'}}}]
     task={'serviceAccount':f'{RUNTIME}@{PROJECT}.iam.gserviceaccount.com','maxRetries':0,'timeout':'180s',
           'containers':[{'image':container['image'],'command':['python'],'args':['-c',script],

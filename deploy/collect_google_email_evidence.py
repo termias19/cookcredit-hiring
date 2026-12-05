@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 import gzip,hashlib,json
 from pathlib import Path
 import requests
-from hiring_staging import api,client,state,frontend_dist,PROJECT,REGION,SERVICE,SITE,require_labels
+from hiring_staging import staging_recipients,private_mailbox,api,client,state,frontend_dist,PROJECT,REGION,SERVICE,SITE,require_labels
 
 record=state();session=client()
 service=api(session,'GET',f'https://run.googleapis.com/v2/projects/{PROJECT}/locations/{REGION}/services/{SERVICE}')
@@ -15,8 +15,8 @@ env={entry['name']:entry.get('value') for entry in container['env']}
 assert env['AUTH_EMAIL_PROVIDER']=='google_smtp' and env['AUTH_WELCOME_EMAILS_ENABLED']=='1'
 assert env['AUTH_APP_CHECK_REQUIRED']=='1' and env['BUSINESS_BILLING_ENABLED']=='0'
 assert env['ASSESSMENT_EMPLOYMENT_VALIDATED']=='0'
-assert env['GOOGLE_SMTP_USER']=='eassefa@cookcredit.com'
-assert set(env['AUTH_EMAIL_TEST_RECIPIENTS'].split(','))=={'eassefa@cookcredit.com','termias18@gmail.com'}
+assert env['GOOGLE_SMTP_USER']==private_mailbox('GOOGLE_SMTP_USER')
+assert set(env['AUTH_EMAIL_TEST_RECIPIENTS'].split(','))==set(staging_recipients())
 reference=next(v['valueSource']['secretKeyRef'] for v in container['env'] if v['name']=='GOOGLE_SMTP_APP_PASSWORD')
 assert reference=={'secret':'COOKCREDIT_HIRING_GOOGLE_SMTP_APP_PASSWORD','version':'1'}
 builds={}
@@ -56,7 +56,7 @@ result={'stage':'14N','checkedAt':datetime.now(timezone.utc).isoformat(),'builds
         'firebaseAccountMailRole':record['googleMailAuthRole'],
         'emailScheduler':{'name':record['emailScheduler'],'state':scheduler['state'],
                           'lastAttemptTime':scheduler.get('lastAttemptTime'),'lastStatus':scheduler.get('status')},
-        'senderDisplayName':'CookCredit','senderMailbox':'eassefa@cookcredit.com',
+        'senderDisplayName':'CookCredit','senderMailboxVerified':True,
         'approvedLogoPrivacyAndTermsPreserved':True,'inboxAppearanceConfirmed':bool(record.get('googleSmtpInboxConfirmed')),
         'freshSignupVerificationCompleted':False,'ownerPasswordChanged':False,
         'publicSelfServiceHiringEnabled':False,'billingEnabled':False}

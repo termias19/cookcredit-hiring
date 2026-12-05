@@ -51,13 +51,14 @@ def db(monkeypatch):
 
 @pytest.fixture
 def access_client(db, monkeypatch):
+    monkeypatch.setenv('HIRING_OWNER_EMAIL', 'owner@example.test')
     monkeypatch.setenv('HIRING_ACCESS_APPROVALS_ENABLED', '1')
     monkeypatch.setenv('COOKCREDIT_ENVIRONMENT', 'development')
     monkeypatch.delenv('AUTH_APP_CHECK_REQUIRED', raising=False)
     monkeypatch.setenv('AUTH_EMAIL_PROVIDER', 'google_smtp')
     monkeypatch.setenv('FRONTEND_URL', 'https://cookcredit-hiring-staging.web.app')
     monkeypatch.setattr(auth, '_verify_token', lambda token: {
-        'uid': token, 'email': access.OWNER_EMAIL if token == 'owner' else token,
+        'uid': token, 'email': access.owner_email() if token == 'owner' else token,
         'email_verified': True})
     app = Flask(__name__)
     app.config.update(TESTING=True, RATELIMIT_ENABLED=False)
@@ -174,7 +175,7 @@ def test_two_inboxes_have_independent_checkpoints_and_deduplicate(access_client,
     from services import hiring_access_inbox as importer
     from models.hiring_access import HiringAccessInbox
     monkeypatch.setenv('HIRING_ACCESS_INBOX_ENABLED', '1')
-    for _, key in importer.MAILBOXES:
+    for _, key in importer.inbox_mailboxes():
         monkeypatch.setenv(key, 'test-only')
     reads = []
     class Mailbox:
@@ -210,7 +211,7 @@ def test_two_inboxes_have_independent_checkpoints_and_deduplicate(access_client,
         assert session.query(AccountEmail).filter_by(kind='access_requested').count() == 1
         assert session.query(AccountEmail).filter_by(kind='access_approved').count() == 0
         contact = session.get(HiringAccessInbox, importer.CONTACT)
-        owner = session.get(HiringAccessInbox, access.OWNER_EMAIL)
+        owner = session.get(HiringAccessInbox, access.owner_email())
         assert contact.last_uid == (0 if contact_fails else 10)
         assert bool(contact.last_error) == contact_fails
         assert owner.last_uid == 20 and owner.last_error is None
