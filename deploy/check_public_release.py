@@ -28,7 +28,9 @@ def findings(data):
             if domain != b'cookcredit.com' or local not in PUBLIC_MAILBOXES:
                 yield number, 'private mailbox'
                 break
-        if HOME.search(line):
+        # The Home landing page serves these two public assets under its own web route.
+        path_text = re.sub(rb'''/home/(?:style\.css(?=\?)|cooking-visit-(?:[a-f0-9]{12}\.jpg(?=["'])|(?='\+photoHash)))''', b'', line)
+        if HOME.search(path_text):
             yield number, 'local home directory'
 
 

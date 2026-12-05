@@ -682,7 +682,8 @@ def deploy_api():
         'GOOGLE_GEOCODING_API_KEY': 'GEOCODING_API_KEY', 'LOCATION_TOKEN_SECRET': 'LOCATION_TOKEN_SECRET'}
     if record.get('googleSmtpAuthenticated'):
         values.update(AUTH_EMAIL_PROVIDER='google_smtp', AUTH_EMAILS_ENABLED='1', AUTH_WELCOME_EMAILS_ENABLED='1',
-            GOOGLE_SMTP_USER=private_mailbox('GOOGLE_SMTP_USER'), AUTH_EMAIL_TEST_RECIPIENTS=','.join(staging_recipients()))
+            GOOGLE_SMTP_USER=private_mailbox('GOOGLE_SMTP_USER'), GOOGLE_SMTP_VERIFIED_FROM='no-replys@cookcredit.com',
+            AUTH_EMAIL_TEST_RECIPIENTS=','.join(staging_recipients()))
         secrets_map['GOOGLE_SMTP_APP_PASSWORD'] = 'GOOGLE_SMTP_APP_PASSWORD'
     access_values, access_secrets, _ = owner_access_config(record)
     values.update(access_values)
