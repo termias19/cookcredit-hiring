@@ -48,7 +48,8 @@
     },
     "/hiring/index.html": {
       "sha256": "f2a01b5677db11bcded36cad2e5e96c4bb466379f5e6f4b0c970b6237bb1b240",
-      "publishedHash": "c90d9d0b8af31c6614db212f1d468d27bfe1336152ea6cf9629817030fada21c"
+      "publishedHash": "c90d9d0b8af31c6614db212f1d468d27bfe1336152ea6cf9629817030fada21c",
+      "bundledInput": true
     },
     "/hiring/knife.onnx": {
       "sha256": "34e0f43c9695aa4b71f4c8b6df36dc0eb72ca9958104ddfb811b10e8af1ba179",
@@ -56,23 +57,28 @@
     },
     "/hiring/legal/accessibility.html": {
       "sha256": "b81fcd23a4880e982461c4cae71bb897605e8f4d4df5c2213a3f86907c2daf2a",
-      "publishedHash": "bf9c7d00abbdb29c1fad936e7fc159161d9cc7104bdb95136c7433efe7467006"
+      "publishedHash": "bf9c7d00abbdb29c1fad936e7fc159161d9cc7104bdb95136c7433efe7467006",
+      "bundledInput": true
     },
     "/hiring/legal/biometric-schedule.html": {
       "sha256": "567828ee49d15e54aaa4644a19930abfaf2c06ca414e813886d519317e246fa5",
-      "publishedHash": "167d6428df191138c6a603f52f23cafbb6be5c45e38b3932447b5e08a15ba6f2"
+      "publishedHash": "167d6428df191138c6a603f52f23cafbb6be5c45e38b3932447b5e08a15ba6f2",
+      "bundledInput": true
     },
     "/hiring/legal/biometric.html": {
       "sha256": "646d55f375c53ecbee267c99c2061a36ebcb49c27cd3befc2faff9abe0c01430",
-      "publishedHash": "ba8ba67afb73d329486abf49cde066c00d6947e06f0956504aa1e9e2b9ee1271"
+      "publishedHash": "ba8ba67afb73d329486abf49cde066c00d6947e06f0956504aa1e9e2b9ee1271",
+      "bundledInput": true
     },
     "/hiring/legal/privacy.html": {
       "sha256": "9407bc69f0d25cbf5c8d2a42f52906384bed5ef08e9133adf937d6318a8bd807",
-      "publishedHash": "1e372ff1528e3c19f0833abfc7571d19fdc571d00c12cf8bb35cdec41064194f"
+      "publishedHash": "1e372ff1528e3c19f0833abfc7571d19fdc571d00c12cf8bb35cdec41064194f",
+      "bundledInput": true
     },
     "/hiring/legal/terms.html": {
       "sha256": "cffaee4e036b30fa2f71aa3bb4ae23faf80d610a5b736d1977c7adadf263adab",
-      "publishedHash": "4dab24f3694d9dfff50160f30bfde92babfd9c1c8cc4f90628e6f9eb454f6302"
+      "publishedHash": "4dab24f3694d9dfff50160f30bfde92babfd9c1c8cc4f90628e6f9eb454f6302",
+      "bundledInput": true
     },
     "/hiring/ort/ort-wasm-simd-threaded.mjs": {
       "sha256": "d870a377322c3053fb97432d548423f165dd15e2af232947592fc07b0d2f3639",

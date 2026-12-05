@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CookCredit — Biometric Data Retention &amp; Destruction Schedule</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap');
+  :root {
+    --bg:#F4F1EA; --card:#FEFDFB; --fg:#1A1A1A; --dim:#6f6a60; --line:#E6E2D9;
+    --accent:#2D6A4F; --gold:#C8A04A;
+    --serif:'Cormorant Garamond',Georgia,serif; --sans:'Inter',-apple-system,system-ui,sans-serif;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font-family:var(--sans);
+    font-size:14px; line-height:1.6; -webkit-text-size-adjust:100%; }
+  .wrap { max-width:720px; margin:0 auto; padding:22px 18px 64px; }
+  .topbar { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:18px;
+    padding-bottom:14px; border-bottom:1px solid var(--line); }
+  .topbar a { font-size:13px; color:var(--accent); text-decoration:none; font-weight:600; }
+  .brand { font-family:var(--serif); font-size:22px; font-weight:700; letter-spacing:.3px; }
+  .brand b { color:var(--accent); font-weight:700; }
+  .doc { background:var(--card); border:1px solid var(--line); border-radius:8px;
+    padding:26px 22px; }
+  h1 { font-family:var(--serif); font-weight:700; font-size:30px; line-height:1.15;
+    margin:0 0 6px; }
+  h2 { font-family:var(--serif); font-weight:600; font-size:21px; margin:30px 0 8px;
+    padding-top:14px; border-top:1px solid var(--line); }
+  h2:first-of-type { border-top:none; padding-top:0; }
+  h3 { font-size:14px; text-transform:uppercase; letter-spacing:.6px; color:var(--accent);
+    margin:20px 0 6px; }
+  p { margin:10px 0; }
+  a { color:var(--accent); }
+  ul,ol { margin:10px 0; padding-left:22px; }
+  li { margin:5px 0; }
+  code { background:#EFEBE2; border-radius:3px; padding:1px 5px; font-size:12.5px;
+    font-family:ui-monospace,Menlo,Consolas,monospace; }
+  blockquote { margin:14px 0; padding:12px 14px; border-left:3px solid var(--gold);
+    background:#FBF8F0; border-radius:0 6px 6px 0; color:#4a463f; font-size:13.5px; }
+  blockquote p { margin:6px 0; }
+  hr { border:none; border-top:1px solid var(--line); margin:24px 0; }
+  table { border-collapse:collapse; width:100%; margin:14px 0; font-size:13px; }
+  th,td { border:1px solid var(--line); padding:7px 9px; text-align:left; vertical-align:top; }
+  th { background:#F0ECE3; font-weight:600; }
+  strong { font-weight:600; }
+  .foot { margin-top:26px; padding-top:14px; border-top:1px solid var(--line);
+    font-size:12px; color:var(--dim); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <span class="brand">Cook<b>Credit</b></span>
+    <span style="flex:1"></span>
+    <a href="terms.html">Terms</a>
+    <a href="privacy.html">Privacy</a>
+    <a href="biometric.html">Biometric</a>
+    <a href="accessibility.html">Accessibility</a>
+  </div>
+  <div class="doc">
+<h1>CookCredit Skill Biometric Data Retention and Destruction Schedule</h1>
+<p><strong>Effective date:</strong> August 22, 2026 <strong>Last updated:</strong> August 22, 2026 <strong>Version:</strong> 1.0</p>
+<h2>1. Purpose and scope</h2>
+<p>CookCredit LLC publishes this schedule for camera-derived hand-motion information processed by CookCredit Skill. CookCredit applies this schedule conservatively to wrist and hand-landmark measurements, motion trajectories, linked assessment metrics, and private recordings even where a particular jurisdiction might define biometric information differently.</p>
+<p>This schedule is intended to establish a public retention schedule and permanent-destruction guidelines consistent with Section 15(a) of the Illinois Biometric Information Privacy Act.</p>
+<h2>2. Retention schedule</h2>
+<table><thead><tr><th>Data state</th><th>Destruction schedule</th></tr></thead><tbody><tr><td>Browser-only recording and hand-motion analysis</td><td>Kept only for the active page/session and removed when the user deletes it from the page or the browser releases the session. CookCredit does not receive this data.</td></tr><tr><td>Optional private recording, assessment measurements, and linked consent receipt</td><td>Permanently deleted from active CookCredit Skill storage no later than 90 days after upload, or sooner when the user deletes the assessment, deletes all CookCredit Skill data, or submits a verified withdrawal/deletion request.</td></tr><tr><td>Temporary account-export ZIP</td><td>Permanently deleted from active storage no later than 24 hours after creation.</td></tr><tr><td>Destruction audit event</td><td>May be retained without the recording or hand-motion data to document that deletion occurred. Owner references in operational logs are pseudonymous.</td></tr></tbody></table>
+<p>The 90-day period is an outside maximum, not a minimum. CookCredit destroys covered information earlier when its purpose has been satisfied or the user requests deletion. The period does not restart merely because the user returns to CookCredit.</p>
+<h2>3. Destruction process</h2>
+<p>CookCredit uses an hourly server-side retention process. Each optional upload receives a fixed expiration timestamp and a server-controlled queue entry. At or after expiration, the process:</p>
+<ol><li>deletes the recording or export object from active Cloud Storage;</li><li>deletes the linked assessment or export record from Firestore;</li><li>removes the retention-queue entry; and</li><li>writes an operational event containing counts or a pseudonymous owner reference, not the</li></ol>
+<p>recording or hand-motion data.</p>
+<p>User-requested deletion follows the same storage-first order. Failed deletion attempts are retried and surfaced through operational logging and alerts.</p>
+<p>After deletion from active systems, residual encrypted copies may remain temporarily in provider-managed disaster-recovery systems that are isolated from normal product access. Those copies expire through the provider&#x27;s recovery lifecycle and are not restored for ordinary product use. If disaster recovery restores data before those copies expire, CookCredit will reapply the original expiration and deletion state.</p>
+<h2>4. Exceptions</h2>
+<p>CookCredit will not extend the 90-day product-retention period for analytics, research, or model training. A narrow delay may apply when preservation is required by a valid warrant, subpoena, court order, or other binding legal obligation. When the obligation ends, destruction resumes.</p>
+<h2>5. Sale, profit, and disclosure restrictions</h2>
+<p>CookCredit does not sell, lease, trade, or otherwise profit from covered hand-motion or biometric information. Disclosure is limited to the user&#x27;s direction, service providers needed to operate CookCredit Skill, safety and security needs permitted by law, and valid legal requirements.</p>
+<h2>6. Governance</h2>
+<p><strong>Policy owner:</strong> CookCredit LLC <strong>Review cadence:</strong> At least annually and before any material change to collection, purpose, storage, or retention. <strong>Contact:</strong> connectwithus@cookcredit.com</p>
+<h2>7. Version history</h2>
+<table><thead><tr><th>Version</th><th>Date</th><th>Change</th></tr></thead><tbody><tr><td>1.0</td><td>August 22, 2026</td><td>Initial 90-day CookCredit Skill schedule.</td></tr></tbody></table>
+  </div>
+  <p class="foot">&copy; 2026 CookCredit LLC &middot; 683 Grant St SE, Atlanta, GA 30315 &middot;
+    <a href="mailto:connectwithus@cookcredit.com">connectwithus@cookcredit.com</a></p>
+</div>
+</body>
+</html>
