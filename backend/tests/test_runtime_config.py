@@ -36,14 +36,14 @@ def test_native_account_email_requires_no_sendgrid_secret(monkeypatch):
 def test_google_smtp_requires_mailbox_secret_and_staging_recipient_limit(monkeypatch):
     _production(monkeypatch)
     monkeypatch.setenv('COOKCREDIT_ENVIRONMENT', 'staging')
-    monkeypatch.setenv('STAGING_ALLOWED_EMAILS', 'owner@cookcredit.com')
+    monkeypatch.setenv('STAGING_ALLOWED_EMAILS', 'noreply@cookcredit.com')
     monkeypatch.setenv('AUTH_EMAILS_ENABLED', '1')
     monkeypatch.setenv('AUTH_WELCOME_EMAILS_ENABLED', '1')
     monkeypatch.setenv('AUTH_EMAIL_PROVIDER', 'google_smtp')
     monkeypatch.setenv('AUTH_APP_CHECK_REQUIRED', '1')
     monkeypatch.setenv('FIREBASE_PROJECT_ID', 'test-project')
     monkeypatch.setenv('FIREBASE_APP_CHECK_APP_IDS', 'test-app')
-    monkeypatch.setenv('GOOGLE_SMTP_USER', 'owner@cookcredit.com')
+    monkeypatch.setenv('GOOGLE_SMTP_USER', 'noreply@cookcredit.com')
     monkeypatch.delenv('GOOGLE_SMTP_APP_PASSWORD', raising=False)
     monkeypatch.delenv('AUTH_EMAIL_TEST_RECIPIENTS', raising=False)
     monkeypatch.delenv('SENDGRID_API_KEY', raising=False)
@@ -52,7 +52,7 @@ def test_google_smtp_requires_mailbox_secret_and_staging_recipient_limit(monkeyp
     monkeypatch.setenv('GOOGLE_SMTP_APP_PASSWORD', 'test-only')
     with pytest.raises(RuntimeError, match='AUTH_EMAIL_TEST_RECIPIENTS'):
         validate_runtime_configuration()
-    monkeypatch.setenv('AUTH_EMAIL_TEST_RECIPIENTS', 'owner@cookcredit.com')
+    monkeypatch.setenv('AUTH_EMAIL_TEST_RECIPIENTS', 'noreply@cookcredit.com')
     validate_runtime_configuration()
     monkeypatch.setenv('GOOGLE_SMTP_USER', 'owner@outside.test')
     with pytest.raises(RuntimeError, match='CookCredit mailbox'):

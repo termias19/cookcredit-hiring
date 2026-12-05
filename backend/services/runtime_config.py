@@ -34,6 +34,9 @@ def validate_runtime_configuration():
         return
 
     required = ['FRONTEND_URL', 'PUBLIC_API_URL', 'ASSESSMENT_PUBLIC_URL', 'INTERNAL_SECRET']
+    if _enabled('HIRING_ACCESS_APPROVALS_ENABLED') or _enabled('BUSINESS_BILLING_OWNER_ONLY'):
+        from services.hiring_access import owner_email
+        owner_email()
     if _enabled('HIRING_ACCESS_APPROVALS_ENABLED'):
         if (not _enabled('AUTH_EMAILS_ENABLED') or os.getenv('AUTH_EMAIL_PROVIDER') != 'google_smtp'):
             raise RuntimeError('Hiring approvals require the working Google account email provider')

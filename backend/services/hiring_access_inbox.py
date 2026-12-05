@@ -15,18 +15,21 @@ from sqlalchemy import text
 from sqlalchemy.dialects.postgresql import insert
 from models.hiring_access import HiringAccessInbox
 from services.database import db_session
-from services.hiring_access import create_request, enabled, normalize_email, OWNER_EMAIL
+from services.hiring_access import create_request, enabled, normalize_email, owner_email
 
 CONTACT = 'connectwithus@cookcredit.com'
-MAILBOXES = ((CONTACT, 'HIRING_INBOX_CONTACT_APP_PASSWORD'),
-            (OWNER_EMAIL, 'HIRING_INBOX_OWNER_APP_PASSWORD'))
+
+
+def inbox_mailboxes():
+    return ((CONTACT, 'HIRING_INBOX_CONTACT_APP_PASSWORD'),
+            (owner_email(), 'HIRING_INBOX_OWNER_APP_PASSWORD'))
 
 
 def parse_request(headers):
     message = BytesHeaderParser(policy=policy.default).parsebytes(headers)
     recipients = {addr.casefold() for _, addr in getaddresses(message.get_all('To', []) + message.get_all('Cc', []))}
     subject = str(message.get('Subject', ''))
-    if not recipients.intersection((CONTACT, OWNER_EMAIL)) or 'hiring' not in subject.casefold():
+    if not recipients.intersection((CONTACT, owner_email())) or 'hiring' not in subject.casefold():
         return None
     if message.get('Auto-Submitted', 'no').casefold() != 'no':
         return None
@@ -38,7 +41,7 @@ def parse_request(headers):
         address = normalize_email(address)
     except ValueError:
         return None
-    if address in (OWNER_EMAIL, CONTACT):
+    if address in (owner_email(), CONTACT):
         return None
     # Never trust Reply-To as the identity to approve. Preserve only bounded headers.
     return {'email': address, 'name': name[:120], 'company': '',
@@ -50,7 +53,7 @@ def sync_hiring_inbox(*, connect=None):
         return {'enabled': False, 'imported': 0}
     connect = connect or imaplib.IMAP4_SSL
     results = [_sync_mailbox(address, password_env, connect)
-               for address, password_env in MAILBOXES]
+               for address, password_env in inbox_mailboxes()]
     return {'enabled': True, 'imported': sum(r.get('imported', 0) for r in results),
             'failed': any(r.get('failed', False) for r in results), 'mailboxes': results}
 

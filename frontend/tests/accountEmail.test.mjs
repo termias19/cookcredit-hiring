@@ -52,7 +52,7 @@ test('reset normalizes the address and never calls the application outbox', asyn
 
 test('reject project-id links, deceptive domains, insecure URLs and extra query data', async () => {
   for (const continueUrl of ['https://old-project.firebaseapp.com', 'https://cookcredit.com.evil.test',
-    'http://cookcredit.com', 'https://user@cookcredit.com', 'https://cookcredit.com/?next=bad']) {
+    'http://cookcredit.com', 'https://noreply@cookcredit.com', 'https://cookcredit.com/?next=bad']) {
     const { service, calls } = setup({ continueUrl })
     await assert.rejects(service.reset('customer@example.test', 'EN'), /destination/)
     assert.deepEqual(calls, [])

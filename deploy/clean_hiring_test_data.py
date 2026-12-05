@@ -6,7 +6,7 @@ The reset job checks the reviewed table counts and user IDs inside its transacti
 import argparse,copy,json,hashlib,re
 from pathlib import Path
 from urllib.parse import quote
-from hiring_staging import client,api,require_labels,PROJECT,REGION,SQL,BUCKET,QUEUE,LABELS,MIGRATOR
+from hiring_staging import staging_recipients,client,api,require_labels,PROJECT,REGION,SQL,BUCKET,QUEUE,LABELS,MIGRATOR
 
 WORK=Path(__file__).resolve().parents[2]/'work'
 FILE=WORK/'hiring-clean-start.json'
@@ -25,7 +25,8 @@ def prepare():
     backup=api(session,'GET',endpoint+'/backupRuns/'+reviewed['backupId'])
     assert backup['status']=='SUCCESSFUL' and backup['instance']==SQL
     inventory=reviewed['databaseInventory']; users=inventory['users']
-    assert all(u['email'] in ('eassefa@cookcredit.com','termias18@gmail.com') or
+    reviewed_recipients = staging_recipients()
+    assert all(u['email'] in reviewed_recipients or
                (u['email'].endswith('@example.test') and u['id'].startswith(('staging-hook-','staging-probe-','sustained-'))) for u in users), 'Unrecognized account: review before deletion'
     assert inventory['tables']['hiring_applications']==inventory['tables']['skill_attempts']==inventory['tables']['stripe_events']==0
     tables=sorted(set(inventory['tables'])-{'schema_migrations','spatial_ref_sys'})

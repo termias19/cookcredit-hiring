@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 import gzip,hashlib,json,re
 from pathlib import Path
 import requests
-from hiring_staging import api,client,state,frontend_dist,PROJECT,REGION,SERVICE,SITE,require_labels
+from hiring_staging import staging_recipients,api,client,state,frontend_dist,PROJECT,REGION,SERVICE,SITE,require_labels
 
 ROOT=Path(__file__).resolve().parents[1]
 WORK=ROOT.parent/'work'
@@ -17,7 +17,7 @@ env={v['name']:v.get('value') for v in container['env']}
 assert env['BUSINESS_BILLING_ENABLED']=='0' and env['INTEGRATION_EARLY_ACCESS_ENABLED']=='1'
 assert env['EARLY_ACCESS_MONTHLY_ASSESSMENT_LIMIT']=='100'
 assert env['AUTH_APP_CHECK_REQUIRED']=='1' and env['ASSESSMENT_EMPLOYMENT_VALIDATED']=='0'
-assert set(env['STAGING_ALLOWED_EMAILS'].split(','))=={'eassefa@cookcredit.com','termias18@gmail.com','staging-smoke@cookcredit.invalid'}
+assert set(env['STAGING_ALLOWED_EMAILS'].split(','))=={*staging_recipients(),'staging-smoke@cookcredit.invalid'}
 builds={}
 for label,key in [('backend','build'),('frontend','frontendBuild')]:
     build=api(session,'GET',f'https://cloudbuild.googleapis.com/v1/projects/{PROJECT}/builds/{record[key]}')

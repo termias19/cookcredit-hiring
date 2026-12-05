@@ -171,7 +171,7 @@ def test_google_smtp_sends_the_matching_branded_message(monkeypatch, kind):
     monkeypatch.setenv('AUTH_EMAIL_PROVIDER', 'google_smtp')
     monkeypatch.setenv('AUTH_WELCOME_EMAILS_ENABLED', '1')
     monkeypatch.setenv('COOKCREDIT_ENVIRONMENT', 'development')
-    monkeypatch.setenv('GOOGLE_SMTP_USER', 'sender@cookcredit.com')
+    monkeypatch.setenv('GOOGLE_SMTP_USER', 'noreply@cookcredit.com')
     monkeypatch.setenv('GOOGLE_SMTP_APP_PASSWORD', 'abcd efgh ijkl mnop\n')
     monkeypatch.setenv('FRONTEND_URL', 'https://cookcredit.com')
     user = SimpleNamespace(email='customer@example.test', email_verified=kind != 'verify', disabled=False)
@@ -189,13 +189,13 @@ def test_google_smtp_sends_the_matching_branded_message(monkeypatch, kind):
             assert context.verify_mode == ssl.CERT_REQUIRED and context.check_hostname
             calls.append('tls')
         def login(self, sender, password):
-            assert sender == 'sender@cookcredit.com' and password == 'abcdefghijklmnop'
+            assert sender == 'noreply@cookcredit.com' and password == 'abcdefghijklmnop'
             assert calls == ['ehlo', 'tls', 'ehlo']
             calls.append('login')
         def send_message(self, message, from_addr, to_addrs):
             assert calls[-1] == 'login'
-            assert from_addr == 'sender@cookcredit.com' and to_addrs == [user.email]
-            assert str(message['From']) == 'CookCredit <sender@cookcredit.com>'
+            assert from_addr == 'noreply@cookcredit.com' and to_addrs == [user.email]
+            assert str(message['From']) == 'CookCredit <noreply@cookcredit.com>'
             assert str(message['Reply-To']) == 'CookCredit <connectwithus@cookcredit.com>'
             assert message.get_content_type() == 'multipart/alternative'
             text, markup = [part.get_content() for part in message.iter_parts()]
@@ -217,7 +217,7 @@ def test_google_smtp_sends_the_matching_branded_message(monkeypatch, kind):
 
 
 def test_google_smtp_failure_does_not_expose_provider_details(monkeypatch):
-    monkeypatch.setenv('GOOGLE_SMTP_USER', 'sender@cookcredit.com')
+    monkeypatch.setenv('GOOGLE_SMTP_USER', 'noreply@cookcredit.com')
     monkeypatch.setenv('GOOGLE_SMTP_APP_PASSWORD', 'never-log-this')
     def fail(*args, **kwargs):
         raise account_email.smtplib.SMTPAuthenticationError(535, b'private provider details')
