@@ -9,8 +9,6 @@ from models.hiring_access import HiringAccessRequest, HiringAccessEvent
 from models.account_email import AccountEmail
 from services.database import db_session
 
-OWNER_EMAIL = 'eassefa@cookcredit.com'
-
 
 def enabled():
     return os.environ.get('HIRING_ACCESS_APPROVALS_ENABLED') == '1'
@@ -26,8 +24,24 @@ def normalize_email(value):
     return value
 
 
-def is_owner(email, verified=True):
-    return verified is True and str(email or '').strip().casefold() == OWNER_EMAIL
+def owner_email():
+    """Return the single private owner identity or fail closed on a bad configuration."""
+    try:
+        value = os.environ.get('HIRING_OWNER_EMAIL', '')
+        if not value.isascii():
+            raise ValueError('Invalid mailbox')
+        return normalize_email(value)
+    except ValueError:
+        raise RuntimeError('HIRING_OWNER_EMAIL must contain one valid mailbox') from None
+
+
+def is_owner(email, verified):
+    if verified is not True or not isinstance(email, str) or not email.isascii() or not email.strip():
+        return False
+    try:
+        return email.strip().casefold() == owner_email()
+    except RuntimeError:
+        return False
 
 
 def access_allowed(email, *, legacy_setting='STAGING_ALLOWED_EMAILS', session=None):
@@ -35,7 +49,7 @@ def access_allowed(email, *, legacy_setting='STAGING_ALLOWED_EMAILS', session=No
     legacy = {x.strip().casefold() for x in os.getenv(legacy_setting, '').split(',') if x.strip()}
     if not enabled():
         return email in legacy
-    if email == OWNER_EMAIL:
+    if email == owner_email():
         return True  # Privileged operations separately require a verified owner token.
     def resolve(session):
         row = session.query(HiringAccessRequest).filter_by(email=email).one_or_none()
@@ -69,7 +83,7 @@ def employer_access_allowed(email, user_id):
     A seat grants access to its approved workspace, not independent employer approval.
     Existing route-level tenant and permission checks remain mandatory.
     """
-    if str(email or "").strip().casefold() == OWNER_EMAIL:
+    if os.environ.get("HIRING_OWNER_EMAIL") and str(email or "").strip().casefold() == owner_email():
         return True  # Verified owner routes retain platform administration access.
     if not enabled():
         return access_allowed(email)
@@ -85,7 +99,7 @@ def employer_access_allowed(email, user_id):
 
 
 def enqueue_access_mail(session, row, kind):
-    recipient = OWNER_EMAIL if kind == 'access_requested' else row.email
+    recipient = owner_email() if kind == 'access_requested' else row.email
     key = hashlib.sha256(f'{kind}:{row.id}:{row.revision}'.encode()).hexdigest()
     from services.email_capacity import reserve_email_slot
     if not reserve_email_slot(session, key):
@@ -122,7 +136,7 @@ def create_request(session, data, *, source, actor_id=None):
 def decide(session, row, *, action, revision, actor_id, send_email):
     if type(revision) is not int or revision != row.revision:
         raise ValueError('This request changed. Refresh it before deciding.')
-    if row.email == OWNER_EMAIL:
+    if row.email == owner_email():
         raise ValueError('The owner account cannot be changed here.')
     if action not in ('approve', 'decline', 'revoke', 'resend'):
         raise ValueError('Choose a supported access action.')

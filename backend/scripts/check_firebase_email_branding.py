@@ -1,7 +1,7 @@
 """Read-only release check. No messages, credential files, or config writes.
 
 python scripts/check_firebase_email_branding.py --project foodnlit-1123e \
-    --account eassefa@cookcredit.com
+    --account "$HIRING_OWNER_EMAIL"
 An exit code of zero checks cloud configuration, NOT actual inbox delivery.
 """
 import argparse

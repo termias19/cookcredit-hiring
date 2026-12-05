@@ -7,6 +7,7 @@ import argparse
 import gzip
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -21,7 +22,6 @@ from hiring_original_landmarks_overlay import apply_original_landmarks
 
 ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT.parent / 'work/live-hiring-overlay'
-ENGINE = Path('C:/Users/Ermias A/cookcredit-engine/web')
 SITE = 'cookcredit-knife-demo'
 BASE_VERSION = 'sites/cookcredit-knife-demo/versions/2955becd1bcc829e'
 API = 'https://firebasehosting.googleapis.com/v1beta1/'
@@ -39,7 +39,15 @@ def block(text, start, end):
     return text[text.index(start):text.index(end, text.index(start))]
 
 
+def engine_web():
+    path = os.environ.get('COOKCREDIT_ENGINE_WEB')
+    if not path or not (Path(path) / 'hiring-bridge.mjs').is_file():
+        raise RuntimeError('Set COOKCREDIT_ENGINE_WEB to the existing engine web directory')
+    return Path(path)
+
+
 def prepare():
+    engine = engine_web()
     session = client()
     release = api(session, 'GET', API+f'sites/{SITE}/releases', params={'pageSize': 1})['releases'][0]
     if release['version']['name'] != BASE_VERSION:
@@ -63,7 +71,7 @@ def prepare():
         response.raise_for_status()
         original[name] = response.text
         (WORK / ('baseline-'+name)).write_bytes(response.content)
-    current_app = (ENGINE/'app.js').read_text(encoding='utf-8')
+    current_app = (engine/'app.js').read_text(encoding='utf-8')
     app = original['app.js']
     app = replace_once(app, "import {firebaseConfig}", "import {parseHiringContext, submitHiringAssessment, getHiringSession} from './hiring-bridge.mjs';\nimport {firebaseConfig}")
     app = replace_once(app, "const state = {", "const state = {\n  hiring: null, hiringSessionVerified: false, hiringVerificationError: '', hiringSubmitting: false,")
@@ -122,7 +130,7 @@ def prepare():
 
   async call(name, data = {}) {''')
 
-    bridge = (ENGINE/'hiring-bridge.mjs').read_text(encoding='utf-8')
+    bridge = (engine/'hiring-bridge.mjs').read_text(encoding='utf-8')
     # Normalize the new source contract before applying the existing capture layer.
     bridge = replace_once(bridge, 'assessmentId, originalLandmarks, idToken', 'assessmentId, idToken')
     bridge = replace_once(bridge, 'JSON.stringify({ assessmentId, ...(originalLandmarks ? {originalLandmarks} : {}) })', 'JSON.stringify({ assessmentId })')
@@ -140,7 +148,7 @@ async function fetchBounded(fetchImpl, url, options) {
 }
 '''
     html = original['index.html']
-    current_html = (ENGINE/'index.html').read_text(encoding='utf-8')
+    current_html = (engine/'index.html').read_text(encoding='utf-8')
     for element, anchor in [('hiring-context-banner', '    <div class="mode-seg"'),
                             ('hiring-submit-panel', '          <button id="btn-delete-recording"')]:
         match = re.search(r'<section id="'+element+r'".*?</section>', current_html, re.S)
@@ -160,7 +168,7 @@ async function fetchBounded(fetchImpl, url, options) {
     app = apply_readiness(app)
     app, bridge = apply_capture(app, bridge)
     app, bridge = apply_original_landmarks(app, bridge)
-    modified = {'landmark-capture.mjs': (ENGINE/'landmark-capture.mjs').read_text(encoding='utf-8'), 'hiring-capture.mjs': capture_module(), 'app.js': app, 'cloud-library.mjs': library, 'hiring-bridge.mjs': bridge, 'index.html': html, 'style.css': css}
+    modified = {'landmark-capture.mjs': (engine/'landmark-capture.mjs').read_text(encoding='utf-8'), 'hiring-capture.mjs': capture_module(), 'app.js': app, 'cloud-library.mjs': library, 'hiring-bridge.mjs': bridge, 'index.html': html, 'style.css': css}
     for name, contents in modified.items():
         (WORK/name).write_text(contents, encoding='utf-8', newline='\n')
         if name.endswith(('.js', '.mjs')):
@@ -204,7 +212,7 @@ def test():
     manifest = check_artifacts()
     # Run the canonical bridge's behavioral cases against this prepared module.
     # Its checkout-specific source-string assertion is deliberately excluded.
-    source = (ENGINE.parent/'tests/web_hiring_bridge.test.mjs').read_text(encoding='utf-8')
+    source = (engine_web().parent/'tests/web_hiring_bridge.test.mjs').read_text(encoding='utf-8')
     source = source[:source.index("test('the live assessment keeps scoring separate")]
     source = source.replace("'../web/hiring-bridge.mjs'", "'./hiring-bridge.mjs'")
     (WORK/'bridge-behavior.test.mjs').write_text(source, encoding='utf-8')

@@ -11,6 +11,7 @@ from pathlib import Path
 import secrets
 import subprocess
 import requests
+import re
 from urllib.parse import quote
 from datetime import datetime, timezone
 import tarfile
@@ -22,7 +23,6 @@ from uuid import UUID
 
 PROJECT = 'cookcredit-scoring'
 NUMBER = '915097816203'
-ACCOUNT = 'eassefa@cookcredit.com'
 REGION = 'us-central1'
 SERVICE = 'cookcredit-hiring-staging'
 SQL = 'cookcredit-hiring-stg-db'
@@ -37,9 +37,20 @@ LABELS = {'product': 'cookcredit-hiring', 'environment': 'staging'}
 STATE_FILE = Path(__file__).resolve().parents[2] / 'work' / 'hiring-staging-state.json'
 
 
+def private_mailbox(setting):
+    value = os.environ.get(setting, '').strip().lower()
+    if not re.fullmatch(r'[^\s@<>;,]+@[^\s@<>;,]+\.[^\s@<>;,]+', value, flags=re.ASCII):
+        raise RuntimeError(f'Set {setting} to one mailbox in private deployment configuration')
+    return value
+
+
+def staging_recipients():
+    return (private_mailbox('HIRING_OWNER_EMAIL'), private_mailbox('HIRING_STAGING_TEST_EMAIL'))
+
+
 def client():
     result = subprocess.run(['gcloud.cmd' if os.name == 'nt' else 'gcloud', 'auth',
-        'print-access-token', '--account='+ACCOUNT, '--project='+PROJECT],
+        'print-access-token', '--account='+private_mailbox('HIRING_DEPLOY_ACCOUNT'), '--project='+PROJECT],
         capture_output=True, text=True, check=True, timeout=90)
     session = requests.Session()
     session.headers.update(Authorization='Bearer '+result.stdout.strip(),
@@ -474,7 +485,7 @@ def build(capacity=True):
     """Test a secret-free source snapshot, then publish exactly that snapshot's image."""
     backend = Path(__file__).resolve().parents[1] / 'backend'
     result = subprocess.run(['gcloud.cmd' if os.name == 'nt' else 'gcloud', 'meta', 'list-files-for-upload',
-        '--account='+ACCOUNT, '--project='+PROJECT], cwd=backend, capture_output=True, text=True, check=True)
+        '--account='+private_mailbox('HIRING_DEPLOY_ACCOUNT'), '--project='+PROJECT], cwd=backend, capture_output=True, text=True, check=True)
     files = result.stdout.strip().splitlines()
     stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ').lower()
     archive = STATE_FILE.parent / ('hiring-staging-'+stamp+'.tar.gz')
@@ -649,7 +660,8 @@ def deploy_api():
         'ASSESSMENT_BRIDGE_ENABLED': '1' if record.get('stagingAssessmentReviewEnabled') else '0',
         'ASSESSMENT_EMPLOYMENT_VALIDATED': '0',
         'ENGINE_APPLICANT_IMPORT_ENABLED': '1',
-        'STAGING_ALLOWED_EMAILS': 'eassefa@cookcredit.com,termias18@gmail.com,staging-smoke@cookcredit.invalid',
+        'HIRING_OWNER_EMAIL': private_mailbox('HIRING_OWNER_EMAIL'),
+        'STAGING_ALLOWED_EMAILS': ','.join((*staging_recipients(), 'staging-smoke@cookcredit.invalid')),
         'PARTNER_INTEGRATIONS_ENABLED': '1', 'BUSINESS_BILLING_ENABLED': '0',
         'INTEGRATION_EARLY_ACCESS_ENABLED': '1', 'EARLY_ACCESS_MONTHLY_ASSESSMENT_LIMIT': '100',
         'AUTH_EMAILS_ENABLED': '1' if record.get('sharedCookCreditAuth') and record.get('emailInboxConfirmed') else '0',
@@ -670,8 +682,8 @@ def deploy_api():
         'GOOGLE_GEOCODING_API_KEY': 'GEOCODING_API_KEY', 'LOCATION_TOKEN_SECRET': 'LOCATION_TOKEN_SECRET'}
     if record.get('googleSmtpAuthenticated'):
         values.update(AUTH_EMAIL_PROVIDER='google_smtp', AUTH_EMAILS_ENABLED='1', AUTH_WELCOME_EMAILS_ENABLED='1',
-            GOOGLE_SMTP_USER=ACCOUNT, GOOGLE_SMTP_VERIFIED_FROM='no-replys@cookcredit.com',
-            AUTH_EMAIL_TEST_RECIPIENTS='eassefa@cookcredit.com,termias18@gmail.com')
+            GOOGLE_SMTP_USER=private_mailbox('GOOGLE_SMTP_USER'), GOOGLE_SMTP_VERIFIED_FROM='no-replys@cookcredit.com',
+            AUTH_EMAIL_TEST_RECIPIENTS=','.join(staging_recipients()))
         secrets_map['GOOGLE_SMTP_APP_PASSWORD'] = 'GOOGLE_SMTP_APP_PASSWORD'
     access_values, access_secrets, _ = owner_access_config(record)
     values.update(access_values)

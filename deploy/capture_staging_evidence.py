@@ -9,7 +9,7 @@ import hiring_staging as deployment
 
 def logs(filter_text, limit=5):
     result = subprocess.run(['gcloud.cmd', 'logging', 'read', filter_text,
-        '--project='+deployment.PROJECT, '--account='+deployment.ACCOUNT,
+        '--project='+deployment.PROJECT, '--account='+deployment.private_mailbox('HIRING_DEPLOY_ACCOUNT'),
         '--limit='+str(limit), '--freshness=6h', '--format=json'],
         capture_output=True, text=True, check=True, timeout=90)
     return json.loads(result.stdout)

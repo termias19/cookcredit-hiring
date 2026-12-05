@@ -1,3 +1,4 @@
+import re
 """Real SQL: owner drafts are private, replayable and incapable of sending."""
 import uuid
 from unittest.mock import Mock
@@ -84,7 +85,8 @@ def test_email_export_escapes_text_requires_address_and_uses_fixed_destinations(
     assert '/assets/home-dinner.jpg' in markup
     assert 'mailto:connectwithus@cookcredit.com?subject=Unsubscribe' in markup
     assert 'Private business mailbox' in markup
-    assert 'eassefa@' not in markup and 'photographer' not in markup
+    assert set(re.findall(r'[\w.+-]+@cookcredit\.com', markup, re.I)) <= {'connectwithus@cookcredit.com'}
+    assert 'photographer' not in markup
     with database.db_session() as session:
         assert session.query(AccountEmail).count()==0 and session.query(HomeCampaign).count()==0
 

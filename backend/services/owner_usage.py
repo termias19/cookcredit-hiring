@@ -3,12 +3,12 @@ import os
 from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import text
-from services.hiring_access import OWNER_EMAIL
+from services.hiring_access import owner_email
 
 
 def test_emails():
     # Explicit acceptance identities belong in runtime configuration, not public Git.
-    return sorted({OWNER_EMAIL} | {e.strip().casefold() for e in
+    return sorted({owner_email()} | {e.strip().casefold() for e in
         os.getenv('HIRING_USAGE_TEST_EMAILS', '').split(',') if e.strip()})
 
 

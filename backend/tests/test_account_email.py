@@ -176,7 +176,7 @@ def test_google_smtp_sends_the_matching_branded_message(monkeypatch, kind, publi
     monkeypatch.setenv('AUTH_EMAIL_PROVIDER', 'google_smtp')
     monkeypatch.setenv('AUTH_WELCOME_EMAILS_ENABLED', '1')
     monkeypatch.setenv('COOKCREDIT_ENVIRONMENT', 'development')
-    monkeypatch.setenv('GOOGLE_SMTP_USER', 'sender@cookcredit.com')
+    monkeypatch.setenv('GOOGLE_SMTP_USER', 'noreply@cookcredit.com')
     monkeypatch.setenv('GOOGLE_SMTP_APP_PASSWORD', 'abcd efgh ijkl mnop\n')
     monkeypatch.setenv('FRONTEND_URL', 'https://cookcredit.com')
     user = SimpleNamespace(email='customer@example.test', email_verified=kind != 'verify', disabled=False)
@@ -194,13 +194,13 @@ def test_google_smtp_sends_the_matching_branded_message(monkeypatch, kind, publi
             assert context.verify_mode == ssl.CERT_REQUIRED and context.check_hostname
             calls.append('tls')
         def login(self, sender, password):
-            assert sender == 'sender@cookcredit.com' and password == 'abcdefghijklmnop'
+            assert sender == 'noreply@cookcredit.com' and password == 'abcdefghijklmnop'
             assert calls == ['ehlo', 'tls', 'ehlo']
             calls.append('login')
         def send_message(self, message, from_addr, to_addrs):
             assert calls[-1] == 'login'
-            assert from_addr == (public_alias or 'sender@cookcredit.com') and to_addrs == [user.email]
-            assert str(message['From']) == 'CookCredit <'+(public_alias or 'sender@cookcredit.com')+'>'
+            assert from_addr == (public_alias or 'noreply@cookcredit.com') and to_addrs == [user.email]
+            assert str(message['From']) == 'CookCredit <'+(public_alias or 'noreply@cookcredit.com')+'>'
             assert str(message['Reply-To']) == 'CookCredit <connectwithus@cookcredit.com>'
             assert message.get_content_type() == 'multipart/alternative'
             text, markup = [part.get_content() for part in message.iter_parts()]
@@ -222,7 +222,7 @@ def test_google_smtp_sends_the_matching_branded_message(monkeypatch, kind, publi
 
 
 def test_google_smtp_failure_does_not_expose_provider_details(monkeypatch):
-    monkeypatch.setenv('GOOGLE_SMTP_USER', 'sender@cookcredit.com')
+    monkeypatch.setenv('GOOGLE_SMTP_USER', 'noreply@cookcredit.com')
     monkeypatch.setenv('GOOGLE_SMTP_APP_PASSWORD', 'never-log-this')
     def fail(*args, **kwargs):
         raise account_email.smtplib.SMTPAuthenticationError(535, b'private provider details')
@@ -255,7 +255,7 @@ def test_verification_link_stays_on_hiring_origin_with_issued_action_code(monkey
 @pytest.mark.parametrize('alias', ['unapproved@outside.test','noreply@cookcredit.com','connectwithus@cookcredit.com\nBcc: other@example.test'])
 def test_unapproved_public_mail_sender_fails_before_provider_call(monkeypatch,alias):
     from services import mail_transport
-    monkeypatch.setenv('GOOGLE_SMTP_USER','sender@cookcredit.com')
+    monkeypatch.setenv('GOOGLE_SMTP_USER','info@cookcredit.com')
     monkeypatch.setenv('GOOGLE_SMTP_APP_PASSWORD','synthetic-only')
     monkeypatch.setenv('GOOGLE_SMTP_VERIFIED_FROM',alias)
     monkeypatch.setattr(mail_transport.smtplib,'SMTP',lambda *a,**kw:pytest.fail('Unapproved sender contacted provider'))

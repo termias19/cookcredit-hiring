@@ -18,8 +18,8 @@ def _admin_emails() -> set:
     return {e.strip().lower() for e in raw.split(",") if e.strip()}
 
 
-def is_admin_email(email: str) -> bool:
-    return bool(email) and email.strip().lower() in _admin_emails()
+def is_admin_email(email: str, verified: bool) -> bool:
+    return verified is True and bool(email) and email.strip().lower() in _admin_emails()
 
 
 def admin_only(f):
@@ -27,7 +27,7 @@ def admin_only(f):
     403s a non-admin. The check is on the verified token email, never client input."""
     @wraps(f)
     def decorated(*args, **kwargs):
-        if not is_admin_email(getattr(g, "email", "")):
+        if not is_admin_email(g.email, g.email_verified):
             return jsonify({"error": "forbidden"}), 403
         return f(*args, **kwargs)
     return decorated
@@ -108,7 +108,7 @@ def require_identity(f):
             g.user_id = decoded["uid"]
             g.email   = decoded.get("email", "")
             g.name    = decoded.get("name", "")
-            g.email_verified = bool(decoded.get("email_verified", False))
+            g.email_verified = decoded.get("email_verified") is True
         except Exception:
             # Don't echo the verifier's internal reason back to the caller.
             return jsonify({"error": "Invalid or expired token"}), 401
