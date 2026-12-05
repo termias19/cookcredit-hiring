@@ -54,9 +54,16 @@ export async function copyHiringAssessment({ dest = resolve('dist'), env = proce
     while (next < entries.length) {
       const [path, expected] = entries[next++]
       if (!path.startsWith('/hiring/') || path.includes('..') || !/^[a-zA-Z0-9_./-]+$/.test(path)) throw new Error('Unsafe assessment asset path')
-      const response = await fetchImpl(manifest.sourceOrigin + path, { signal: AbortSignal.timeout(90000) })
-      if (!response.ok) throw new Error('Assessment download failed: ' + path)
-      const bytes = Buffer.from(await response.arrayBuffer())
+      let bytes
+      if (expected.bundledInput === true) {
+        // These published HTML inputs have since changed at the upstream URL.
+        // Keep the reviewed bytes reproducible under the original release hash.
+        bytes = await readFile(new URL('./pinned-assessment-documents/' + path.slice('/hiring/'.length), import.meta.url))
+      } else {
+        const response = await fetchImpl(manifest.sourceOrigin + path, { signal: AbortSignal.timeout(90000) })
+        if (!response.ok) throw new Error('Assessment download failed: ' + path)
+        bytes = Buffer.from(await response.arrayBuffer())
+      }
       if (createHash('sha256').update(bytes).digest('hex') !== expected.sha256) throw new Error('Published assessment changed: ' + path)
       // /landing/ is already excluded by older installed service workers, so
       // existing applicants do not need a manual app update to open this page.

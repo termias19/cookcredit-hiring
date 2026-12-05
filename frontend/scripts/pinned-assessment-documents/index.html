@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#F7F5F0">
+  <meta name="description" content="Record a short knife-work session and receive clear, camera-based feedback from CookCredit.">
+  <meta name="color-scheme" content="light">
+  <title>Knife skills assessment | CookCredit Hiring</title>
+  <link rel="icon" type="image/svg+xml" href="cookcredit-mark-ink.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#screen-splash">Skip to assessment setup</a>
+
+  <!-- Reusable MediaPipe-style hand-skeleton icon (landmarks + bones). -->
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <symbol id="hand-skel" viewBox="0 0 100 120">
+      <g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="10,58 14,68 20,80 30,95 50,110"/>
+        <polyline points="36,30 37,40 38,52 40,70 50,110"/>
+        <polyline points="52,22 52,34 52,48 52,68"/>
+        <polyline points="67,30 66,40 65,52 64,70"/>
+        <polyline points="80,44 79,52 77,62 74,76"/>
+        <path d="M40,70 L52,68 L64,70 L74,76"/>
+        <line x1="50" y1="110" x2="74" y2="76"/>
+      </g>
+      <g fill="currentColor">
+        <circle cx="50" cy="110" r="5"/>
+        <circle cx="30" cy="95" r="3"/><circle cx="20" cy="80" r="3"/><circle cx="14" cy="68" r="3"/><circle cx="10" cy="58" r="3"/>
+        <circle cx="40" cy="70" r="3"/><circle cx="38" cy="52" r="3"/><circle cx="37" cy="40" r="3"/><circle cx="36" cy="30" r="3"/>
+        <circle cx="52" cy="68" r="3"/><circle cx="52" cy="48" r="3"/><circle cx="52" cy="34" r="3"/><circle cx="52" cy="22" r="3"/>
+        <circle cx="64" cy="70" r="3"/><circle cx="65" cy="52" r="3"/><circle cx="66" cy="40" r="3"/><circle cx="67" cy="30" r="3"/>
+        <circle cx="74" cy="76" r="3"/><circle cx="77" cy="62" r="3"/><circle cx="79" cy="52" r="3"/><circle cx="80" cy="44" r="3"/>
+      </g>
+    </symbol>
+  </svg>
+
+  <!-- =================================================== -->
+  <!-- Splash / onboarding -->
+  <!-- =================================================== -->
+  <section id="screen-splash" class="screen">
+    <header class="brand">
+      <a class="wordmark" href="https://cookcredit.com" aria-label="CookCredit home">
+        <span class="wordmark-emblem"><img src="cookcredit-mark-ink.svg" alt=""></span>
+        <span>CookCredit</span>
+      </a>
+      <nav class="brand-actions" aria-label="CookCredit Skill">
+        <button class="brand-link account-link" type="button" data-open-library>My assessments</button>
+        <a class="brand-link" href="https://cookcredit.com">About CookCredit</a>
+      </nav>
+    </header>
+
+    <!-- Two faces, one capture: a game, and the real CookCredit assessment. -->
+<section id="hiring-context-banner" class="hiring-context-banner" aria-labelledby="hiring-context-heading" hidden>
+      <div class="hiring-company"><img id="hiring-company-logo" hidden alt=""><p id="hiring-company-name">Your application</p></div>
+      <h1 id="hiring-role-title">Knife skills assessment</h1>
+      <h2 id="hiring-context-heading" class="sr-only">Before you record</h2>
+      <p id="hiring-instructions">Keep your knife hand, blade and cutting board in view. Record 20–60 seconds at your normal, safe pace. Review your recording, then submit.</p>
+      <div class="hiring-auth-row">
+        <button id="btn-hiring-signin" class="secondary" type="button">Sign in to continue</button>
+        <span id="hiring-auth-status" role="status">Checking your CookCredit account…</span>
+      </div>
+    </section>
+    <div class="mode-seg" id="mode-seg">
+      <button class="mode-opt selected" data-mode="play">
+        <span class="mode-t">PRACTICE</span><span class="mode-s">repeatable feedback</span>
+      </button>
+      <button class="mode-opt" data-mode="test">
+        <span class="mode-t">ASSESSMENT</span><span class="mode-s">two attempts on this device</span>
+      </button>
+    </div>
+
+    <div class="hand-pick">
+      <h2>Which hand holds the knife?</h2>
+      <div class="hand-row">
+        <button class="hand-btn" data-hand="Left">
+          <svg class="hand-icon flip" viewBox="0 0 100 120"><use href="#hand-skel"/></svg>
+          <span class="hand-label">LEFT</span>
+        </button>
+        <button class="hand-btn" data-hand="Right">
+          <svg class="hand-icon" viewBox="0 0 100 120"><use href="#hand-skel"/></svg>
+          <span class="hand-label">RIGHT</span>
+        </button>
+      </div>
+      <p class="hand-note">You can change the selected hand while recording.</p>
+    </div>
+
+    <div class="meta-form">
+      <h2>Set up your session</h2>
+      <p class="form-intro">Use the same full name as your job application. Your measurements use the same method for everyone.</p>
+      <label>Full name <span class="optional">Required</span>
+        <input id="m-subject" type="text" autocomplete="name" maxlength="120" required
+               placeholder="Your full name">
+      </label>
+      <label>Your skill level
+        <select id="m-tier">
+          <option value="">— pick —</option>
+          <option value="beginner">Beginner</option>
+          <option value="intermediate">Intermediate</option>
+          <option value="expert">Expert / trained</option>
+        </select>
+      </label>
+<details class="hiring-extra"><summary>Optional recording details</summary>
+      <label>Camera angle
+        <select id="m-angle">
+          <option value="front">Front</option>
+          <option value="side">Side</option>
+          <option value="overhead">Overhead</option>
+          <option value="45">45°</option>
+        </select>
+      </label>
+      <label>What are you cutting
+        <input id="m-cut" type="text" autocomplete="off" maxlength="40"
+               placeholder="e.g. onion (rock chop)">
+      </label>
+      <label class="consent">
+        <input id="m-measure" type="checkbox">
+        <span><b>Measure piece sizes (optional).</b> Adds a quick step where you
+        tap your cutting board's 4 corners so sizes can be scored in millimetres.
+        Leave unchecked to just record &amp; score technique.</span>
+      </label>
+</details>
+      <label class="consent biometric">
+        <input id="m-consent" type="checkbox">
+        <span>I consent to CookCredit measuring the movement of my knife hand on this device to produce practice feedback. CookCredit does not use this data to identify me. If I later choose Keep privately, my recording and assessment will be stored for up to 90 days. Cloud storage is optional and requires a separate choice after recording. <a href="legal/biometric.html" target="_blank" rel="noopener">Read the biometric notice</a>.</span>
+      </label>
+      <label class="consent age">
+        <input id="m-age" type="checkbox">
+        <span>I'm 18 or older.</span>
+      </label>
+    </div>
+
+    <div class="splash-actions">
+      <button id="btn-start" class="primary big" disabled>Start camera assessment</button>
+      <p class="legal-fineprint">By starting, you agree to the
+        <a href="legal/terms.html" target="_blank" rel="noopener">Terms</a> and
+        <a href="legal/privacy.html" target="_blank" rel="noopener">Privacy&nbsp;Policy</a>.</p>
+      <p class="fineprint policy-links"><a href="legal/biometric-schedule.html" target="_blank" rel="noopener">Retention schedule</a> · <a href="legal/accessibility.html" target="_blank" rel="noopener">Accessibility</a> · <a href="mailto:connectwithus@cookcredit.com">Contact CookCredit</a></p>
+    </div>
+
+    <p class="privacy-note"><strong>Private by default.</strong> Your recording stays on this device unless you explicitly choose Keep privately after the session. You can use the camera without creating an account.</p>
+    <p id="splash-status" class="splash-status" role="status">Choose your knife hand, skill level, and consent options to continue.</p>
+  </section>
+
+  <!-- =================================================== -->
+  <!-- Live -->
+  <!-- =================================================== -->
+  <section id="screen-live" class="screen" hidden>
+    <div class="video-wrap">
+      <video id="video" autoplay playsinline muted></video>
+      <canvas id="overlay"></canvas>
+
+      <!-- 60s assessment: top progress bar + time remaining -->
+      <div class="sess-bar-wrap" id="sess-bar-wrap" hidden>
+        <i class="sess-bar" id="sess-bar"></i>
+        <span class="sess-time" id="sess-time">1:00</span>
+      </div>
+
+      <!-- Shared assessment/play layout; keep metadata outside numeric cells. -->
+      <div class="live-hud-stack">
+      <div class="live-meta">
+      <!-- live cut-type estimate -->
+      <div id="cut-type" class="cut-type" hidden>
+        <span class="ct-label">CUT TYPE</span>
+        <span class="ct-val" id="ct-val">—</span>
+      </div>
+      <div id="rec-dot" class="rec-dot" hidden>● REC</div>
+      </div>
+
+      <!-- Three independent numeric columns -->
+      <div class="hud hud-top">
+        <div class="hud-cell"><span class="hud-label">CHOPS</span><span class="hud-val" id="hud-chops">0</span></div>
+        <div class="hud-cell"><span class="hud-label">MOTION</span><span class="hud-val" id="hud-motion">--%</span></div>
+        <div class="hud-cell"><span class="hud-label">CHOP-LIKE</span><span class="hud-val" id="hud-choplike">--%</span></div>
+      </div>
+
+      <!-- Capture guidance has its own full-width row. -->
+      <div id="coach-banner" class="coach-banner" hidden></div>
+      </div>
+      <div id="chop-pill" class="chop-pill" hidden>CHOPPING</div>
+
+      <!-- board-lock: tap 4 corners + pick real size -> metric scale -->
+      <div id="board-instr" class="board-instr" hidden>
+        Size setup — tap the <b>4 corners of your empty board</b> directly on the
+        video. The counter below tells you which corner is next. Tap <b>SKIP</b>
+        to record without size scoring.
+      </div>
+      <div id="board-controls" class="board-controls" hidden>
+        <div class="row">
+          <label style="font-size:13px;opacity:.85;">Board size
+            <select id="board-size">
+              <option value="400,300">Medium — 40 × 30 cm</option>
+              <option value="500,380">Large — 50 × 38 cm</option>
+              <option value="300,200">Small — 30 × 20 cm</option>
+              <option value="custom">Custom…</option>
+            </select>
+          </label>
+          <span id="board-custom" hidden>
+            <input id="board-w" type="number" min="5" max="200" value="40" style="width:62px;"> ×
+            <input id="board-h" type="number" min="5" max="200" value="30" style="width:62px;"> cm
+          </span>
+        </div>
+        <div class="row">
+          <button id="board-undo" class="ctrl-btn"><span>UNDO</span></button>
+          <button id="board-skip" class="ctrl-btn"><span>SKIP</span></button>
+          <button id="board-confirm" class="primary" disabled>CONFIRM</button>
+        </div>
+        <p id="board-status" class="board-status">0 / 4 corners</p>
+      </div>
+
+      <!-- liveness gate: face must be present before the 3-2-1 -->
+      <div id="face-prompt" class="face-prompt" hidden>Show your face to begin</div>
+
+      <!-- countdown overlay -->
+      <div id="countdown-overlay" class="countdown-overlay" hidden>
+        <div class="countdown-label">GET READY</div>
+        <div id="countdown-num" class="countdown-num">3</div>
+        <div class="countdown-hint">knife hand: <span id="countdown-hand">RIGHT</span></div>
+      </div>
+
+      <!-- stroke flash (centered ring + count) -->
+      <div id="stroke-flash" class="stroke-flash" hidden>
+        <div class="stroke-ring"><span id="stroke-flash-n">0</span></div>
+        <div class="stroke-flash-label">CHOP</div>
+      </div>
+
+      <!-- bottom controls -->
+      <div class="ctrl-bar">
+        <button id="btn-swap-hand" class="ctrl-btn" title="swap knife hand">
+          <span>HAND</span><span id="ctrl-hand">R</span>
+        </button>
+        <button id="btn-flip-cam" class="ctrl-btn" title="switch camera (board / self-record)">
+          <span>FLIP</span><span id="ctrl-cam">BOARD</span>
+        </button>
+        <button id="btn-reset" class="ctrl-btn" title="reset counters">
+          <span>RESET</span>
+        </button>
+        <button id="btn-stop" class="ctrl-btn stop" title="stop session">
+          <span>STOP</span>
+        </button>
+      </div>
+
+      <!-- tiny status line (debug) -->
+      <div class="status-line" id="status-line"></div>
+    </div>
+  </section>
+
+  <!-- =================================================== -->
+  <!-- Summary -->
+  <!-- =================================================== -->
+  <section id="screen-summary" class="screen reveal" hidden>
+    <div class="reveal-card">
+      <header class="result-header">
+        <a class="wordmark" href="https://cookcredit.com" aria-label="CookCredit home">
+          <span class="wordmark-emblem"><img src="cookcredit-mark-ink.svg" alt=""></span>
+          <span>CookCredit</span>
+        </a>
+        <div class="result-header-actions">
+          <button class="brand-link account-link" type="button" data-open-library>My assessments</button>
+          <div class="reveal-kicker" id="rv-kicker">Session complete</div>
+        </div>
+      </header>
+
+      <div class="result-grid">
+        <article class="score-panel" aria-labelledby="score-heading">
+          <p class="eyebrow">Your result</p>
+          <h2 id="score-heading" class="sr-only">Knife-work assessment result</h2>
+          <div class="score-hero">
+            <div class="score-ring" id="rv-ring">
+              <div class="score-num" id="rv-score">0</div>
+              <div class="score-of">/ 100</div>
+            </div>
+          </div>
+
+          <div class="grade-row">
+            <span class="grade" id="rv-grade">--</span>
+            <span class="stars" id="rv-stars" aria-label="rating"></span>
+          </div>
+          <div class="verdict" id="rv-verdict">Scoring your cuts…</div>
+          <div class="reveal-meta" id="rv-meta"></div>
+          <div class="beta-note">Preview feedback. This is not a certified skills assessment.</div>
+        </article>
+
+        <article id="recording-card" class="recording-card" aria-labelledby="recording-heading" hidden>
+<section id="hiring-submit-panel" class="hiring-submit-panel" aria-labelledby="hiring-submit-heading" hidden>
+            <p class="eyebrow">Your application</p>
+            <h3 id="hiring-submit-heading">Review and submit</h3>
+            <p id="hiring-submit-copy">Review your recording, then send it and its measurements to the company for this application. A person reviews your work; the measurements are not independently verified.</p>
+            <div class="compact-actions">
+              <button id="btn-submit-hiring" class="primary" type="button">Submit to application</button>
+              <button id="btn-return-hiring" class="secondary" type="button">Back to application</button>
+            </div>
+            <p id="hiring-submit-status" class="upload-status" role="status">Nothing has been uploaded or shared yet.</p>
+          </section>
+          <div class="section-label-row">
+            <p id="recording-heading" class="eyebrow">Your recording</p>
+            <span class="device-badge" id="recording-location">On this device</span>
+          </div>
+          <video id="result-video" controls playsinline preload="metadata"></video>
+          <p class="recording-details">The analyzed recording shows the landmarks, predicted knife movement, chop count, tracking status, and practice signals that were visible during capture.</p>
+          <p id="recording-playback-status" class="recording-playback-status" role="status"></p>
+          <p id="recording-details" class="recording-details"></p>
+          <div class="recording-actions">
+            <button id="btn-save-video" class="primary" type="button">Save recording</button>
+            <button id="btn-open-video" class="secondary" type="button">Open recording</button>
+            <button id="btn-share-video" class="secondary" type="button" hidden>Share recording</button>
+            <button id="btn-keep-private" class="secondary" type="button">Keep privately</button>
+          </div>
+          <div id="cloud-save-confirm" class="cloud-save-confirm" hidden>
+            <p><strong>Keep a private cloud copy?</strong> CookCredit will upload this video and its result to your account so you can open it on another device. It will not be public.</p>
+            <div class="compact-actions">
+              <button id="btn-confirm-cloud-save" class="primary" type="button">Upload private copy</button>
+              <button id="btn-cancel-cloud-save" class="secondary" type="button">Not now</button>
+            </div>
+          </div>
+
+          <button id="btn-delete-recording" class="text-button danger-link" type="button">Delete recording from this page</button>
+          <p class="upload-status" id="upload-status" role="status">This recording has not been uploaded.</p>
+        </article>
+
+        <article class="breakdown-panel" aria-labelledby="breakdown-heading">
+          <p class="eyebrow">For employer review · out of 100</p>
+          <h2 id="breakdown-heading">Recorded measurements</h2>
+          <div class="bars">
+            <div class="bar">
+              <span class="bar-l">Rhythm</span>
+              <span class="bar-track"><i id="rv-bar-rhythm"></i></span>
+              <span class="bar-v" id="rv-val-rhythm">--</span>
+            </div>
+            <div class="bar">
+              <span class="bar-l">Consistency</span>
+              <span class="bar-track"><i id="rv-bar-consistency"></i></span>
+              <span class="bar-v" id="rv-val-consistency">--</span>
+            </div>
+            <div class="bar">
+              <span class="bar-l">Form</span>
+              <span class="bar-track"><i id="rv-bar-form"></i></span>
+              <span class="bar-v" id="rv-val-form">--</span>
+            </div>
+          </div>
+          <div class="earn" id="rv-earn" hidden></div>
+          <div class="credit-reward" id="rv-credit" hidden>
+            <span class="credit-ico">Milestone</span>
+            <div class="credit-txt"><b>Strong session</b><span>You reached the 95-point practice milestone.</span></div>
+          </div>
+        </article>
+
+        <article id="feedback-card" class="feedback-panel" aria-labelledby="feedback-heading">
+          <div class="feedback-summary-row">
+            <div>
+              <p class="eyebrow">Practice review</p>
+              <h2 id="feedback-heading">What to keep and what to try next</h2>
+            </div>
+            <span id="feedback-signal" class="signal-badge">Checking signal</span>
+          </div>
+          <h3 id="feedback-headline">Building your feedback</h3>
+          <p id="feedback-detail" class="feedback-detail">CookCredit is translating the measured motion into a plain-language review.</p>
+
+          <div class="feedback-focus" id="feedback-focus-card">
+            <span>Next practice focus</span>
+            <strong id="feedback-focus">Waiting for enough measured motion</strong>
+          </div>
+
+          <section class="replay-review" aria-labelledby="replay-heading">
+            <div class="replay-heading-row">
+              <div>
+                <p class="eyebrow">Replay moments</p>
+                <h3 id="replay-heading">Select a marker to review that moment</h3>
+              </div>
+              <span id="replay-duration" class="replay-duration">0:00</span>
+            </div>
+            <div id="replay-timeline" class="replay-timeline" aria-label="Detected feedback moments"></div>
+            <div id="replay-empty" class="replay-empty" hidden>No reliable replay moments were detected in this sample.</div>
+            <div id="replay-selection" class="replay-selection" hidden>
+              <span id="replay-selection-time" class="replay-selection-time">0:00</span>
+              <div>
+                <strong id="replay-selection-title"></strong>
+                <p id="replay-selection-detail"></p>
+                <small id="replay-selection-evidence"></small>
+              </div>
+            </div>
+            <p id="replay-status" class="replay-status" role="status">Markers use detected stroke timing and on-screen hand travel.</p>
+          </section>
+
+          <details class="feedback-method">
+            <summary>How this feedback was calculated</summary>
+            <p id="feedback-method-score"></p>
+            <p id="feedback-method-replay"></p>
+            <dl class="feedback-inputs">
+              <div><dt>Detected strokes</dt><dd id="feedback-input-strokes">0</dd></div>
+              <div><dt>Timed strokes</dt><dd id="feedback-input-timed">0</dd></div>
+              <div><dt>Measured areas</dt><dd id="feedback-input-axes">None</dd></div>
+              <div><dt>Unavailable areas</dt><dd id="feedback-input-missing">None</dd></div>
+            </dl>
+            <p id="feedback-method-limit" class="feedback-limit"></p>
+          </details>
+        </article>
+      </div>
+
+      <div class="result-actions">
+        <button id="btn-download" class="secondary" type="button">Download analysis</button>
+        <button id="btn-restart" class="primary" type="button" data-play="Start another practice" data-test="Return to setup">Start another practice</button>
+      </div>
+    </div>
+  </section>
+
+  <dialog id="library-dialog" class="library-dialog" aria-labelledby="library-heading">
+    <div class="library-shell">
+      <header class="library-header">
+        <div>
+          <p class="eyebrow">Private account library</p>
+          <h2 id="library-heading">My assessments</h2>
+        </div>
+        <button id="btn-close-library" class="dialog-close" type="button" aria-label="Close My assessments">Close</button>
+      </header>
+
+      <section id="library-signed-out" class="library-auth" aria-labelledby="signin-heading">
+        <h3 id="signin-heading">Keep your sessions across devices</h3>
+        <p>Signing in is optional. It creates access to your private library, but it does not upload sessions you completed earlier. After a session, choose Keep privately if you want that result available across devices.</p>
+        <button id="btn-google-signin" class="primary google-signin" type="button">Continue with Google</button>
+        <div class="auth-divider"><span>or use an email link</span></div>
+        <form id="email-signin-form" class="email-signin-form">
+          <label for="auth-email">Email address</label>
+          <div class="email-signin-row">
+            <input id="auth-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+            <button id="btn-email-signin" class="secondary" type="submit">Email me a link</button>
+          </div>
+          <p class="form-intro">No password. The link signs you in on the device where you open it.</p>
+        </form>
+      </section>
+
+      <section id="library-signed-in" class="library-signed-in" hidden>
+        <div class="library-account-row">
+          <div>
+            <span class="account-caption">Signed in as</span>
+            <strong id="library-user">CookCredit member</strong>
+          </div>
+          <button id="btn-signout" class="text-button" type="button">Sign out</button>
+        </div>
+        <p class="library-privacy">Only this signed-in account can read, download, or delete the recordings in this library. A result appears here only after you choose Keep privately and confirm the upload. Private recordings are automatically deleted 90 days after upload.</p>
+        <section class="account-data-controls" aria-labelledby="account-data-heading">
+          <div>
+            <span class="account-caption">Your data</span>
+            <h3 id="account-data-heading">Download or delete your Skill data</h3>
+            <p>Export creates one ZIP with your Skill profile, assessment details, and available recordings. The ZIP expires from private cloud storage after 24 hours. Deletion permanently removes every CookCredit Skill assessment, recording, and export. Your shared CookCredit sign-in remains available for other products.</p>
+          </div>
+          <div class="account-data-actions">
+            <button id="btn-export-account" class="secondary" type="button">Export my data</button>
+            <button id="btn-delete-skill-data" class="text-button danger-link" type="button">Delete my Skill data</button>
+          </div>
+        </section>
+        <div id="assessment-list" class="assessment-list" aria-live="polite"></div>
+      </section>
+
+      <p id="library-status" class="library-status" role="status"></p>
+    </div>
+  </dialog>
+
+  <!-- Error overlay (camera permission, model load, etc.) -->
+  <div id="err-overlay" class="err-overlay" hidden>
+    <div class="err-card" role="alertdialog" aria-modal="true" aria-labelledby="err-title" aria-describedby="err-msg err-ref">
+      <h3 id="err-title">Something went wrong</h3>
+      <p id="err-msg"></p>
+      <p id="err-ref" class="err-reference"></p>
+      <button id="err-dismiss" class="primary">OK</button>
+    </div>
+  </div>
+
+  <!-- All scripts loaded as ES modules. -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>
