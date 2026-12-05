@@ -27,4 +27,4 @@ The backend reads one verified owner mailbox from `HIRING_OWNER_EMAIL`. Producti
 
 For staging operations, supply `HIRING_DEPLOY_ACCOUNT`, `HIRING_OWNER_EMAIL`, `HIRING_STAGING_TEST_EMAIL` and `GOOGLE_SMTP_USER` in the operator environment. Set `COOKCREDIT_ENGINE_WEB` to the existing engine web directory when preparing the assessment overlay.
 
-Stage the public release files and run `python deploy/check_public_release.py` from the repository root before pushing. CI runs the same check alongside the full-history secret scan. Use reserved example domains for fixtures and keep deployment evidence outside the public checkout.
+In a publication checkout, enable the outgoing commit check with `git config core.hooksPath .githooks`. It runs before Git sends objects to the remote. Stage the public release files and run `python deploy/check_public_release.py` from the repository root before pushing. CI runs the same check alongside the full-history secret scan. Use reserved example domains for fixtures and keep deployment evidence outside the public checkout.

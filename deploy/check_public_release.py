@@ -1,4 +1,5 @@
 """Check the staged release snapshot. Diagnostics omit matched values."""
+import argparse
 from pathlib import PurePosixPath
 import re
 import subprocess
@@ -31,9 +32,19 @@ def findings(data):
             yield number, 'local home directory'
 
 
-def main():
-    entries = subprocess.check_output(['git', 'ls-files', '--stage', '--full-name', '-z']).split(b'\0')
+def check(commit=None):
     failures = 0
+    if commit:
+        if not re.fullmatch(r'[0-9a-f]{40}|[0-9a-f]{64}', commit):
+            raise ValueError('Expected a full Git object ID')
+        command = ['git', 'ls-tree', '-rz', '--format=%(objectmode) %(objectname) 0%x09%(path)', commit]
+        message = subprocess.check_output(['git', 'show', '-s', '--format=%ae%n%ce%n%B', commit])
+        if any(findings(message)):
+            print('Private data in outgoing commit metadata (value omitted)')
+            failures += 1
+    else:
+        command = ['git', 'ls-files', '--stage', '--full-name', '-z']
+    entries = subprocess.check_output(command).split(b'\0')
     with subprocess.Popen(['git', 'cat-file', '--batch'], stdin=subprocess.PIPE, stdout=subprocess.PIPE) as blobs:
         for entry in filter(None, entries):
             metadata, name = entry.split(b'\t', 1)
@@ -80,4 +91,6 @@ def main():
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--commit', help='check a committed snapshot instead of the staged index')
+    sys.exit(check(parser.parse_args().commit))
