@@ -133,3 +133,22 @@ def test_all_owner_endpoints_reject_other_admins_before_database(monkeypatch, id
     response = app.test_client().open('/access'+path,method=method,json=body,headers={'Authorization':'Bearer test'})
     assert response.status_code == 403
     database.assert_not_called()
+
+
+@pytest.mark.parametrize('verified', [False, None, 'false'])
+def test_reviewer_routes_require_verified_mailbox(monkeypatch, verified):
+    from routes.admin import admin_bp
+
+    email = 'reviewer@example.test'
+    monkeypatch.setenv('ADMIN_EMAILS', email)
+    monkeypatch.setattr(auth, '_verify_token', lambda _: {
+        'uid': 'reviewer', 'email': email, 'email_verified': verified})
+    app = Flask(__name__)
+    app.register_blueprint(admin_bp)
+    client = app.test_client()
+    headers = {'Authorization': 'Bearer reviewer'}
+    assert client.get('/cook-applications', headers=headers).status_code == 403
+    for action in ('approve', 'reject'):
+        assert client.post(f'/cook-applications/example/{action}', headers=headers).status_code == 403
+    assert auth.is_admin_email(email, True)
+    assert not auth.is_admin_email('other@example.test', True)
